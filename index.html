@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>前世回响</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#8B0000', // 深红色
+                        secondary: '#CD5C5C', // 印度红
+                        accent: '#FF6347', // 番茄红
+                        dark: '#4A0404', // 暗深红色
+                        light: '#FFF5F5', // 浅红色背景
+                        muted: '#6b4226' // 红褐色文字
+                    },
+                    fontFamily: {
+                        sans: ['Noto Sans SC', 'sans-serif'],
+                        serif: ['Noto Serif SC', 'serif']
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 1.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                        'fade-out': 'fadeOut 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
+                        'text-glow': 'textGlow 3s ease-in-out infinite alternate',
+                        'float': 'float 6s ease-in-out infinite',
+                        'progress-shine': 'progressShine 2s infinite',
+                        'pulse-slow': 'pulse 4s infinite',
+                        'ink-spread': 'inkSpread 15s ease-in-out infinite',
+                        'feather-fall': 'featherFall 15s linear infinite'
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)', filter: 'blur(5px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)', filter: 'blur(0)' }
+                        },
+                        fadeOut: {
+                            '0%': { opacity: '1', transform: 'translateY(0)' },
+                            '100%': { opacity: '0', transform: 'translateY(-20px)', filter: 'blur(5px)' }
+                        },
+                        textGlow: {
+                            '0%': { textShadow: '0 0 10px rgba(205, 92, 92, 0.1)' },
+                            '100%': { textShadow: '0 0 20px rgba(205, 92, 92, 0.3)' }
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' }
+                        },
+                        progressShine: {
+                            '0%': { transform: 'translateX(-100px)' },
+                            '100%': { transform: 'translateX(700px)' }
+                        },
+                        inkSpread: {
+                            '0%': { transform: 'scale(0.8)', opacity: 0.1 },
+                            '50%': { transform: 'scale(1.2)', opacity: 0.2 },
+                            '100%': { transform: 'scale(0.8)', opacity: 0.1 }
+                        },
+                        featherFall: {
+                            '0%': { transform: 'translateY(-10px) rotate(0deg)' },
+                            '100%': { transform: 'translateY(100vh) rotate(360deg)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .bg-gradient-primary {
+                background: linear-gradient(135deg, #8B0000 0%, #4A0404 100%);
+            }
+            .bg-gradient-accent {
+                background: linear-gradient(45deg, #CD5C5C, #FF6347);
+            }
+            .text-gradient {
+                background-clip: text;
+                -webkit-background-clip: text;
+                color: transparent;
+                background-image: linear-gradient(90deg, #CD5C5C, #FF6347);
+            }
+            .shadow-glow {
+                box-shadow: 0 0 15px rgba(205, 92, 92, 0.15);
+            }
+            .border-glow {
+                box-shadow: 0 0 5px rgba(205, 92, 92, 0.5);
+            }
+            .card-hover {
+                transition: all 0.3s ease;
+            }
+            .card-hover:hover, .card-hover:active {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 20px rgba(205, 92, 92, 0.1);
+            }
+            .text-shadow {
+                text-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            }
+            .overlay-blur {
+                backdrop-filter: blur(8px);
+                -webkit-backdrop-filter: blur(8px);
+            }
+        }
+    </style>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@500;700;900&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background-color: #FFF5F5;
+            color: #4A0404;
+            min-height: 100vh;
+            padding: 10px;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(205, 92, 92, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 90% 70%, rgba(205, 92, 92, 0.03) 0%, transparent 30%),
+                url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"%3E%3Cg fill="%23f8d7da" fill-opacity="0.5"%3E%3Ccircle cx="50" cy="50" r="1.5"/%3E%3Ccircle cx="10" cy="10" r="1"/%3E%3Ccircle cx="90" cy="90" r="1"/%3E%3Ccircle cx="10" cy="90" r="1"/%3E%3Ccircle cx="90" cy="10" r="1"/%3E%3Ccircle cx="30" cy="70" r="0.5"/%3E%3Ccircle cx="70" cy="30" r="0.5"/%3E%3Ccircle cx="20" cy="50" r="0.75"/%3E%3Ccircle cx="80" cy="50" r="0.75"/%3E%3C/g%3E%3C/svg%3E');
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            overflow-x: hidden;
+            transition: background-color 1s ease;
+            background-size: 200% 200%;
+            animation: bgFloat 30s ease infinite;
+            padding-bottom: 60px;
+            touch-action: manipulation;
+            position: relative;
+        }
+
+        /* 首页装饰元素 */
+        .feather {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background-image: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23f8d7da"%3E%3Cpath d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/%3E%3Cpath d="M16 8.48a4 4 0 0 1 0 5.66l-5.5 5.5H5v-5.5z"/%3E%3C/svg%3E');
+            opacity: 0.6;
+            z-index: 0;
+        }
+
+        .ink-blob {
+            position: absolute;
+            border-radius: 50%;
+            background-color: rgba(205, 92, 92, 0.03);
+            z-index: 0;
+        }
+
+        @keyframes bgFloat {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        #quiz-container {
+            width: 100%;
+            max-width: 700px;
+            background-color: rgba(255, 255, 255, 0.92);
+            border-radius: 24px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08), 0 0 15px rgba(205, 92, 92, 0.15);
+            overflow: hidden;
+            border: 1px solid rgba(248, 215, 218, 0.6);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            transform: perspective(1000px) rotateX(0deg);
+            margin-top: 20px;
+            z-index: 10;
+        }
+
+        #quiz-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #CD5C5C, transparent);
+            opacity: 0.8;
+        }
+
+        .screen {
+            padding: 30px 20px;
+            animation: fadeIn 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            min-height: calc(100vh - 80px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 首页样式优化 */
+        #start-screen {
+            position: relative;
+            padding: 60px 30px;
+            text-align: center;
+            justify-content: center;
+            align-items: center;
+            background-image: 
+                url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60"%3E%3Cpath fill="%23f8d7da" fill-opacity="0.2" d="M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z"/%3E%3C/svg%3E');
+        }
+
+        #start-screen::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 50%, rgba(205, 92, 92, 0.03) 0%, transparent 70%);
+            z-index: 0;
+        }
+
+        .title-container {
+            position: relative;
+            margin-bottom: 40px;
+            padding: 0 20px;
+            z-index: 1;
+        }
+
+        .title-ornament {
+            width: 60px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #CD5C5C, transparent);
+            margin: 15px auto;
+            opacity: 0.6;
+        }
+
+        #start-screen h1 {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 3.2em;
+            font-weight: 900;
+            letter-spacing: 8px;
+            margin-bottom: 10px;
+            position: relative;
+            display: inline-block;
+            background: linear-gradient(135deg, #8B0000 0%, #CD5C5C 50%, #8B0000 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: textGlow 4s ease-in-out infinite alternate, float 6s ease-in-out infinite;
+            text-shadow: 0 2px 15px rgba(205, 92, 92, 0.15);
+        }
+
+        #start-screen h2 {
+            font-size: 1.3em;
+            color: #6b4226;
+            line-height: 1.8;
+            max-width: 500px;
+            margin: 0 auto 35px;
+            padding: 0 10px;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .start-description {
+            font-size: 1.05em;
+            line-height: 1.9;
+            max-width: 520px;
+            margin: 0 auto 40px;
+            padding: 25px;
+            background-color: rgba(255, 245, 245, 0.7);
+            border-radius: 16px;
+            border: 1px solid rgba(248, 215, 218, 0.5);
+            position: relative;
+            z-index: 1;
+            text-align: left;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+        }
+
+        .start-description::first-letter {
+            font-size: 1.8em;
+            font-family: 'Noto Serif SC', serif;
+            color: #CD5C5C;
+            float: left;
+            line-height: 0.8;
+            margin-right: 5px;
+        }
+
+        #start-screen p.motto {
+            font-style: italic;
+            color: #6b4226;
+            margin-bottom: 45px;
+            position: relative;
+            z-index: 1;
+            font-size: 1em;
+            letter-spacing: 0.3px;
+        }
+
+        #start-screen p.motto::before,
+        #start-screen p.motto::after {
+            content: '“';
+            font-family: 'Noto Serif SC', serif;
+            color: #CD5C5C;
+            opacity: 0.5;
+            font-size: 2em;
+            position: relative;
+            top: 8px;
+            margin: 0 5px;
+        }
+
+        #start-screen p.motto::after {
+            content: '”';
+        }
+
+        #start-btn {
+            position: relative;
+            z-index: 1;
+            margin-top: 10px;
+            padding: 18px 30px;
+            font-size: 1.1em;
+            letter-spacing: 1px;
+            max-width: 300px;
+            overflow: hidden;
+        }
+
+        #start-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: 0.6s;
+        }
+
+        #start-btn:hover::before {
+            left: 100%;
+        }
+
+        .screen-footer {
+            text-align: center;
+            font-size: 0.85em;
+            color: #6b4226;
+            margin-top: 50px;
+            opacity: 0.7;
+            position: relative;
+            z-index: 1;
+            letter-spacing: 0.5px;
+        }
+
+        .fade-out {
+            animation: fadeOut 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        h1, h2, h3 {
+            color: #4A0404;
+            margin-bottom: 16px;
+            position: relative;
+        }
+
+        h3.question-title { 
+            text-align: left; 
+            font-size: 1.15em; 
+            margin-bottom: 20px; 
+            line-height: 1.7;
+            padding-left: 4px;
+            border-left: 3px solid #CD5C5C;
+        }
+
+        p {
+            color: #6b4226;
+            line-height: 1.7;
+            margin-bottom: 20px;
+            font-size: 0.95em;
+        }
+
+        .start-button, .restart-button, .browse-button, .back-button {
+            display: block;
+            width: 100%;
+            max-width: 280px;
+            margin: 15px auto;
+            padding: 16px 20px;
+            background: linear-gradient(45deg, #CD5C5C, #FF6347);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.05em;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(205, 92, 92, 0.2);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            text-align: center;
+            text-decoration: none;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .back-button {
+            width: auto;
+            padding: 12px 20px;
+            margin: 0 0 15px 0;
+            background: transparent;
+            color: #CD5C5C;
+            border: 1px solid #CD5C5C;
+            align-self: flex-start;
+        }
+
+        .back-button:hover, .back-button:active {
+            background-color: rgba(205, 92, 92, 0.05);
+            transform: scale(0.98);
+        }
+
+        .start-button::after, .restart-button::after, .browse-button::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+            transform: rotate(30deg);
+            transition: all 0.6s ease;
+            z-index: -1;
+        }
+
+        .start-button:hover, .start-button:active,
+        .restart-button:hover, .restart-button:active,
+        .browse-button:hover, .browse-button:active {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(205, 92, 92, 0.3);
+        }
+
+        .start-button:hover::after, .restart-button:hover::after, .browse-button:hover::after {
+            left: 120%;
+        }
+
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .option-list {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 15px 0;
+            flex-grow: 1;
+            overflow-y: auto;
+            max-height: calc(100vh - 250px);
+            padding-right: 5px;
+        }
+
+        .option-item {
+            background-color: white;
+            border: 1px solid #f8d7da;
+            border-radius: 16px;
+            margin-bottom: 12px;
+            padding: 16px 18px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: flex-start;
+            position: relative;
+            overflow: hidden;
+            will-change: transform, background-color;
+            touch-action: manipulation;
+        }
+
+        .option-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 100%;
+            background-color: rgba(205, 92, 92, 0.05);
+            transition: width 0.4s ease;
+            z-index: 0;
+        }
+
+        .option-item:hover, .option-item:active {
+            background-color: #FFF5F5;
+            border-color: #CD5C5C;
+            transform: translateX(4px) scale(1.01);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .option-item:hover::before {
+            width: 100%;
+        }
+
+        .option-item.selected {
+            background-color: rgba(205, 92, 92, 0.08);
+            border-color: #e6b89c;
+            transform: translateX(3px);
+        }
+        
+        .option-item.selected:active {
+            transform: translateX(3px) scale(0.98);
+        }
+
+        .option-prefix {
+            font-weight: 700;
+            color: #CD5C5C;
+            margin-right: 12px;
+            font-size: 1.1em;
+            min-width: 24px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .option-text {
+            color: #4A0404;
+            line-height: 1.6;
+            position: relative;
+            z-index: 1;
+            font-size: 0.92em;
+        }
+        
+        #progress-bar-container {
+            width: 100%;
+            background-color: rgba(248, 215, 218, 0.5);
+            height: 8px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+
+        #progress-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #CD5C5C, #FF6347);
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        #progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 40px;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: progressShine 2s infinite;
+        }
+
+        .hidden {
+            display: none;
+        }
+        
+        .fun-question {
+            color: #8B0000;
+            position: relative;
+            padding-left: 30px;
+        }
+
+        /* 加载动画 */
+        .loader {
+            width: 48px;
+            height: 48px;
+            border: 3px solid #CD5C5C;
+            border-bottom-color: transparent;
+            border-radius: 50%;
+            display: inline-block;
+            box-sizing: border-box;
+            animation: rotation 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes rotation {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* 人物图鉴样式 */
+        #character-guide {
+            max-height: calc(100vh - 200px);
+            overflow-y: auto;
+            padding-right: 10px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .character-card {
+            background-color: rgba(255, 245, 245, 0.8);
+            border-radius: 16px;
+            border: 1px solid rgba(248, 215, 218, 0.8);
+            padding: 16px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .character-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(205, 92, 92, 0.1);
+        }
+
+        .character-card h3 {
+            color: #CD5C5C;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+
+        .character-card p {
+            margin-bottom: 0;
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+
+        /* 新增选中选项的动画效果 */
+        .option-item.selected::after {
+            content: '✓';
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #CD5C5C;
+            font-size: 1.3em;
+            font-weight: bold;
+            animation: checkmark 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes checkmark {
+            0% { transform: translateY(-50%) scale(0); opacity: 0; }
+            70% { transform: translateY(-50%) scale(1.2); opacity: 1; }
+            100% { transform: translateY(-50%) scale(1); opacity: 1; }
+        }
+
+        /* 结果页面样式 */
+        #result-screen {
+            text-align: center;
+            padding: 25px 20px;
+        }
+        
+        #result-screen h2 {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+        
+        #result-screen h3 {
+            font-size: 1.6em;
+            color: #CD5C5C;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 700;
+            text-shadow: 0 0 15px rgba(205, 92, 92, 0.2);
+            animation: pulse 3s infinite;
+        }
+        
+        #result-screen p {
+            text-align: left;
+            max-width: 100%;
+            margin: 0 auto 20px;
+            line-height: 1.7;
+            font-size: 0.95em;
+            padding: 18px;
+            background-color: rgba(255, 245, 245, 0.8);
+            border-radius: 16px;
+            border: 1px solid rgba(248, 215, 218, 0.8);
+            transition: all 0.5s ease;
+        }
+
+        #result-screen p:hover {
+            border-color: rgba(205, 92, 92, 0.3);
+            box-shadow: 0 0 20px rgba(205, 92, 92, 0.08);
+        }
+
+        /* 雷达图容器 */
+        #radar-chart-container {
+            width: 100%;
+            max-width: 320px;
+            margin: 0 auto 25px;
+            position: relative;
+            height: 280px;
+        }
+
+        /* 现代生活建议样式 */
+        .modern-life {
+            background-color: rgba(255, 245, 245, 0.5);
+            border-left: 3px solid #FF6347;
+            padding: 12px 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .modern-life h4 {
+            color: #CD5C5C;
+            margin-bottom: 8px;
+            font-size: 1.05em;
+        }
+
+        /* 适配移动端 */
+        @media (max-width: 600px) {
+            body {
+                padding: 5px;
+                padding-bottom: 70px;
+                align-items: flex-start;
+            }
+            
+            #quiz-container {
+                margin-top: 10px;
+                border-radius: 20px;
+            }
+            
+            .screen {
+                padding: 25px 15px;
+                min-height: calc(100vh - 60px);
+            }
+
+            /* 移动端首页优化 */
+            #start-screen {
+                padding: 40px 15px;
+            }
+
+            #start-screen h1 {
+                font-size: 2.2em;
+                letter-spacing: 5px;
+            }
+
+            .title-ornament {
+                width: 40px;
+                margin: 10px auto;
+            }
+
+            #start-screen h2 {
+                font-size: 1.1em;
+                line-height: 1.7;
+                margin-bottom: 25px;
+            }
+
+            .start-description {
+                padding: 18px;
+                font-size: 0.95em;
+                margin-bottom: 30px;
+            }
+
+            #start-screen p.motto {
+                font-size: 0.9em;
+                margin-bottom: 35px;
+            }
+
+            #start-btn {
+                padding: 16px 20px;
+                font-size: 1em;
+                max-width: 260px;
+            }
+
+            .screen-footer {
+                margin-top: 30px;
+                font-size: 0.8em;
+            }
+            
+            h3.question-title { 
+                font-size: 1.05em; 
+                padding-left: 3px;
+                margin-bottom: 15px;
+                line-height: 1.6;
+            }
+            
+            p {
+                font-size: 0.9em;
+                line-height: 1.6;
+                margin-bottom: 15px;
+            }
+            
+            .option-list {
+                margin-bottom: 10px;
+                max-height: calc(100vh - 220px);
+            }
+            
+            .option-item {
+                padding: 14px 15px;
+                margin-bottom: 10px;
+                min-height: 55px;
+                display: flex;
+                align-items: center;
+            }
+            
+            .option-prefix {
+                font-size: 1.05em;
+                margin-right: 10px;
+            }
+            
+            .option-text {
+                font-size: 0.88em;
+                line-height: 1.5;
+            }
+            
+            #result-screen {
+                padding: 20px 15px;
+            }
+            
+            #result-screen h3 {
+                font-size: 1.4em;
+                margin-bottom: 18px;
+            }
+            
+            #result-screen p {
+                padding: 15px;
+                font-size: 0.9em;
+                line-height: 1.6;
+                margin-bottom: 18px;
+            }
+            
+            .button-group {
+                gap: 10px;
+                margin-top: 15px;
+            }
+            
+            .restart-button, .browse-button {
+                padding: 14px 15px;
+                font-size: 1em;
+                max-width: 260px;
+                min-height: 48px;
+            }
+            
+            .back-button {
+                padding: 10px 16px;
+                font-size: 0.9em;
+                min-height: 40px;
+            }
+            
+            #radar-chart-container {
+                max-width: 280px;
+                height: 250px;
+                margin-bottom: 20px;
+            }
+            
+            .modern-life {
+                padding: 10px 12px;
+                margin: 12px 0;
+            }
+            
+            .modern-life h4 {
+                font-size: 0.95em;
+                margin-bottom: 6px;
+            }
+            
+            .modern-life p {
+                font-size: 0.88em;
+                margin-bottom: 0;
+            }
+            
+            #progress-bar-container {
+                margin-bottom: 15px;
+            }
+            
+            .character-card {
+                padding: 14px;
+                margin-bottom: 12px;
+            }
+            
+            .character-card h3 {
+                font-size: 1.05em;
+                margin-bottom: 6px;
+            }
+            
+            #character-guide {
+                max-height: calc(100vh - 180px);
+            }
+            
+            /* 优化移动端滚动体验 */
+            ::-webkit-scrollbar {
+                width: 4px;
+                height: 4px;
+            }
+            
+            ::-webkit-scrollbar-thumb {
+                background: rgba(205, 92, 92, 0.3);
+                border-radius: 2px;
+            }
+            
+            /* 选中状态优化 */
+            .option-item.selected::after {
+                right: 12px;
+                font-size: 1.2em;
+            }
+        }
+
+        /* 适配小屏手机 */
+        @media (max-width: 360px) {
+            h1 {
+                font-size: 1.8em;
+                letter-spacing: 3px;
+            }
+            
+            h3.question-title {
+                font-size: 1em;
+            }
+            
+            .option-text {
+                font-size: 0.85em;
+            }
+            
+            #radar-chart-container {
+                height: 220px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 动态装饰元素 -->
+    <div class="feather" style="left: 10%; top: 20%; animation-delay: 0s;"></div>
+    <div class="feather" style="left: 85%; top: 30%; animation-delay: 2s;"></div>
+    <div class="feather" style="left: 15%; top: 70%; animation-delay: 4s;"></div>
+    <div class="feather" style="left: 80%; top: 60%; animation-delay: 6s;"></div>
+    <div class="feather" style="left: 30%; top: 10%; animation-delay: 8s;"></div>
+    
+    <div class="ink-blob" style="width: 300px; height: 300px; left: -150px; top: -150px; animation: ink-spread 20s infinite;"></div>
+    <div class="ink-blob" style="width: 400px; height: 400px; right: -200px; bottom: -200px; animation: ink-spread 25s infinite 5s;"></div>
+
+    <div id="quiz-container">
+        <!-- Start Screen -->
+        <div id="start-screen" class="screen">
+            <div class="title-container">
+                <h1>前世回响</h1>
+                <div class="title-ornament"></div>
+                <h2>那些未愈合的伤口，未曾说出口的再见</h2>
+            </div>
+            
+            <p class="start-description">每个灵魂都带着前世的伤痕与眷恋，如同褪色的朱砂痣，烙印在时光的褶皱里。这40道题，是穿越记忆的钥匙，带你触碰那些被遗忘的疼痛与温柔，寻找那些未曾放下的执念与遗憾。</p>
+            
+            <p class="motto">用伤痛的温度，丈量灵魂的深度</p>
+            
+            <button id="start-btn" class="start-button">揭开尘封的记忆</button>
+            
+            <div class="screen-footer">每道题都是一声叹息</div>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="screen hidden">
+            <button id="back-btn" class="back-button">← 回溯</button>
+            <div id="progress-bar-container">
+                <div id="progress-bar"></div>
+            </div>
+            <h3 id="question-title" class="question-title"></h3>
+            <ul id="option-list" class="option-list"></ul>
+            <div class="screen-footer">记忆碎片 <span id="question-counter">1</span>/40</div>
+        </div>
+
+        <!-- Loading Screen -->
+        <div id="loading-screen" class="screen hidden">
+            <div style="text-align: center;">
+                <div class="loader"></div>
+                <p>伤口正在结痂，记忆正在渗血...</p>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="screen hidden">
+            <h2>你前世的名字，刻在</h2>
+            <h3 id="result-character"></h3>
+            
+            <div id="radar-chart-container">
+                <canvas id="character-radar-chart"></canvas>
+            </div>
+            
+            <p id="result-description"></p>
+            
+            <div class="modern-life">
+                <h4>今生的隐痛</h4>
+                <p id="modern-life-suggestion"></p>
+            </div>
+            
+            <div class="button-group">
+                <button id="restart-btn" class="restart-button">重温旧梦</button>
+                <button id="browse-btn" class="browse-button">所有未愈的灵魂</button>
+            </div>
+            <div class="screen-footer">有些再见，需要几世才能说出口</div>
+        </div>
+
+        <!-- Character Guide Screen -->
+        <div id="character-guide-screen" class="screen hidden">
+            <button id="back-to-result-btn" class="back-button">← 回到我的伤痕</button>
+            <h2>灵魂图鉴</h2>
+            <p>每一个都是未愈合的伤口，每一段都是未曾结束的故事：</p>
+            <div id="character-guide"></div>
+            <div class="screen-footer">所有灵魂都在等待被理解</div>
+        </div>
+    </div>
+
+    <script>
+    // 40道伤感文艺风格的前世测试题
+    const quizData = [
+        { 
+            question: "当最后一片落叶在你面前旋转着坠落，你想到的是：", 
+            options: { 
+                A: "它终于可以不再挣扎，回归大地的怀抱", 
+                B: "树该有多疼，眼睁睁看着它离去却无能为力", 
+                C: "至少它曾绚烂过，这短暂的坠落也是一种美", 
+                D: "明年春天，这里会有新的开始，只是不再是它" 
+            } 
+        },
+        { 
+            question: "深夜听到窗外的雨声，你会：", 
+            options: { 
+                A: "想起某个同样下雨的夜晚，和那个再也见不到的人", 
+                B: "觉得这雨声像是谁在低声哭泣，不知为谁而悲", 
+                C: "披衣坐起，写下几句关于孤独的句子，直到天明", 
+                D: "蜷缩在被子里，感受着这份与世界隔绝的宁静" 
+            } 
+        },
+        { 
+            question: "如果遗忘是一种解脱，你最不愿忘记的是：", 
+            options: { 
+                A: "那些刺痛心扉的瞬间，它们让我觉得自己真实地活过", 
+                B: "某个温暖的拥抱，那是黑暗中唯一的光", 
+                C: "一句未曾说出口的对不起，它在心底结了痂", 
+                D: "初遇时的眼神，清澈得像从未被世界污染过" 
+            } 
+        },
+        { 
+            question: "看到旧物时，你通常会：", 
+            options: { 
+                A: "被瞬间拉回那个时空，连空气的味道都如此清晰", 
+                B: "指尖划过上面的痕迹，想象它见证了多少故事", 
+                C: "突然沉默，那些无法言说的情绪在心底翻涌", 
+                D: "轻轻收起，知道有些东西只能放在回忆里" 
+            } 
+        },
+        { 
+            question: "如果可以与过去的自己对话，你会说：", 
+            options: { 
+                A: "有些路注定要走，有些伤注定要痛", 
+                B: "别太用力去爱，会摔得很惨", 
+                C: "珍惜那些平凡的日子，它们将成为遥不可及的奢望", 
+                D: "勇敢一点，至少不留遗憾" 
+            } 
+        },
+        { 
+            question: "面对离别，你习惯：", 
+            options: { 
+                A: "提前转身，怕看到对方离去的背影会忍不住哭", 
+                B: "用力拥抱，把所有不舍都藏在这个拥抱里", 
+                C: "说些轻松的话，不想让离别变得太沉重", 
+                D: "沉默地看着，把最后的模样刻在心里" 
+            } 
+        },
+        { 
+            question: "听到一首让你心碎的歌，你会：", 
+            options: { 
+                A: "单曲循环，直到麻木，直到不再感到疼痛", 
+                B: "关掉它，有些情绪太锋利，不敢触碰", 
+                C: "想起某个人，然后笑着流泪", 
+                D: "写下听歌时的心情，像是在和过去对话" 
+            } 
+        },
+        { 
+            question: "如果时间可以倒流，你愿意回到：", 
+            options: { 
+                A: "某个错误发生之前，想弥补那些伤害", 
+                B: "最幸福的那一刻，想把时间停留在那里", 
+                C: "初遇的瞬间，想再看一眼最初的模样", 
+                D: "不想回去，过去的每一步都塑造了现在的自己" 
+            } 
+        },
+        { 
+            question: "看到别人的伤口，你会：", 
+            options: { 
+                A: "想起自己相似的痛，感同身受地沉默", 
+                B: "想轻轻抚摸，告诉他们一切都会过去", 
+                C: "觉得那是成长的勋章，不必刻意遮掩", 
+                D: "移开视线，每个人都有不愿被触碰的角落" 
+            } 
+        },
+        { 
+            question: "对于遗憾，你的看法是：", 
+            options: { 
+                A: "它是心底的刺，时不时会隐隐作痛", 
+                B: "正是因为有遗憾，才让回忆有了重量", 
+                C: "总想弥补，却发现有些缺口永远填不满", 
+                D: "学会带着它前行，它是生命的一部分" 
+            } 
+        },
+        { 
+            question: "当你感到孤独时，你会：", 
+            options: { 
+                A: "任由自己沉浸其中，感受这份纯粹的孤独", 
+                B: "找一个安静的角落，写下此刻的心情", 
+                C: "想起那些曾经陪伴过的人，心里泛起暖意", 
+                D: "做些琐碎的事，试图分散自己的注意力" 
+            } 
+        },
+        { 
+            question: "你认为最美的瞬间是：", 
+            options: { 
+                A: "即将失去的那一刻，因为知道再也回不来", 
+                B: "不经意的回眸，捕捉到对方眼中的自己", 
+                C: "雨后初晴的天空，带着泪水洗过的清澈", 
+                D: "深夜书桌前的灯光，照亮孤独却坚定的身影" 
+            } 
+        },
+        { 
+            question: "面对无法挽回的失去，你会：", 
+            options: { 
+                A: "在心里为它留一个位置，偶尔探望", 
+                B: "把它埋在心底，假装从未拥有过", 
+                C: "把回忆酿成酒，在某个深夜独自品尝", 
+                D: "带着它继续前行，让它成为力量的一部分" 
+            } 
+        },
+        { 
+            question: "如果眼泪有颜色，你觉得会是：", 
+            options: { 
+                A: "透明中带着淡淡的红，像稀释的血", 
+                B: "像旧照片一样的黄，带着时光的痕迹", 
+                C: "深不见底的蓝，藏着无法言说的秘密", 
+                D: "没有颜色，就像它带来的释然一样纯净" 
+            } 
+        },
+        { 
+            question: "你最害怕的告别是：", 
+            options: { 
+                A: "来不及说再见的离别，像突然中断的旋律", 
+                B: "明知是最后一面，却要装作平常的告别", 
+                C: "说了再见，却知道再也不会见的无奈", 
+                D: "自己先转身的告别，怕看到对方不舍的眼神" 
+            } 
+        },
+        { 
+            question: "对于回忆，你更倾向于：", 
+            options: { 
+                A: "让它自然流淌，不刻意想起，也不刻意忘记", 
+                B: "把它珍藏起来，像保护易碎的玻璃品", 
+                C: "偶尔拿出来晾晒，让阳光驱散里面的潮湿", 
+                D: "任由它褪色，相信时间会过滤掉伤痛" 
+            } 
+        },
+        { 
+            question: "当你在梦中见到逝去的人，醒来后会：", 
+            options: { 
+                A: "坐在床边发呆，分不清是梦还是现实的延续", 
+                B: "感到温暖，觉得那是他们在另一个世界的问候", 
+                C: "忍不住落泪，思念像潮水般涌来", 
+                D: "记下梦中的细节，怕随着清醒而遗忘" 
+            } 
+        },
+        { 
+            question: "你觉得最痛的领悟是：", 
+            options: { 
+                A: "有些人，一旦错过就真的错过了", 
+                B: "原来自己并没有想象中那么坚强", 
+                C: "付出不一定有回报，真心可能被辜负", 
+                D: "成长就是不断失去，不断与过去告别" 
+            } 
+        },
+        { 
+            question: "看到一对老人相扶相持，你会想到：", 
+            options: { 
+                A: "他们一定经历了无数次想放弃，却还是走到了现在", 
+                B: "时间带走了青春，却留下了最珍贵的陪伴", 
+                C: "未来的某一天，他们终将面对分离的痛", 
+                D: "这才是爱情最美的样子，平淡却坚定" 
+            } 
+        },
+        { 
+            question: "如果可以给逝去的时光写一封信，你会：", 
+            options: { 
+                A: "道歉，为那些不懂珍惜的日子", 
+                B: "感谢，为那些温暖过心灵的瞬间", 
+                C: "询问，那些未解的谜团和未说的再见", 
+                D: "告别，承认它已经过去，自己要向前走" 
+            } 
+        },
+        { 
+            question: "你认为沉默的力量在于：", 
+            options: { 
+                A: "有些痛，语言无法承载，只能用沉默包裹", 
+                B: "它像一堵墙，保护自己不被再次伤害", 
+                C: "在沉默中，真相会慢慢浮现", 
+                D: "它是最深的呐喊，懂的人自然会懂" 
+            } 
+        },
+        { 
+            question: "当季节更替，你会特别敏感于：", 
+            options: { 
+                A: "那些与某个季节相关的记忆，突然变得清晰", 
+                B: "时光流逝的速度，一年又一年如此之快", 
+                C: "自然的循环，提醒着生命的脆弱与顽强", 
+                D: "空气中不同的味道，带着不同的情绪" 
+            } 
+        },
+        { 
+            question: "你对“永恒”的理解是：", 
+            options: { 
+                A: "不存在真正的永恒，所有事物都会消逝", 
+                B: "存在于回忆中，那些深刻的瞬间永不褪色", 
+                C: "是一种执念，让人在失去后依然紧抓不放", 
+                D: "藏在日常的点滴里，平凡中见永恒" 
+            } 
+        },
+        { 
+            question: "面对他人的误解，你通常会：", 
+            options: { 
+                A: "懒得解释，懂你的人不需要，不懂的人没必要", 
+                B: "感到委屈，却不知道如何表达自己的真实想法", 
+                C: "尝试沟通，怕误会加深，留下遗憾", 
+                D: "把它当作成长的一部分，默默承受" 
+            } 
+        },
+        { 
+            question: "你觉得孤独与寂寞的区别是：", 
+            options: { 
+                A: "孤独是选择，寂寞是无奈", 
+                B: "孤独是内心的状态，寂寞是外在的感受", 
+                C: "孤独是与自己对话，寂寞是渴望被理解", 
+                D: "孤独是清醒的痛，寂寞是麻木的空洞" 
+            } 
+        },
+        { 
+            question: "当你看到旧照片，最触动你的是：", 
+            options: { 
+                A: "照片中人们当时的笑容，后来是否依旧", 
+                B: "自己当时的模样，那么年轻却不自知", 
+                C: "那个早已消失的场景，再也回不去了", 
+                D: "拍摄照片的瞬间，谁也没想到会成为回忆" 
+            } 
+        },
+        { 
+            question: "你认为最勇敢的事是：", 
+            options: { 
+                A: "在经历伤痛后，依然相信美好", 
+                B: "承认自己的脆弱，不再假装坚强", 
+                C: "为了守护重要的人，愿意付出一切", 
+                D: "敢于面对过去的伤疤，不再逃避" 
+            } 
+        },
+        { 
+            question: "对于“放下”，你的理解是：", 
+            options: { 
+                A: "不是忘记，而是不再让它影响现在的生活", 
+                B: "是一种妥协，承认自己无力改变过去", 
+                C: "是与过去和解，感谢它塑造了现在的自己", 
+                D: "是把它珍藏起来，不再时时触碰" 
+            } 
+        },
+        { 
+            question: "当你感到迷茫时，你会：", 
+            options: { 
+                A: "停下脚步，回顾来时的路，寻找方向", 
+                B: "任凭自己迷失，相信时间会给出答案", 
+                C: "找一个安静的地方，与自己对话", 
+                D: "向信任的人倾诉，希望得到指引" 
+            } 
+        },
+        { 
+            question: "你觉得时间最残忍的地方是：", 
+            options: { 
+                A: "它会带走你最珍视的人，不留余地", 
+                B: "它让你忘记疼痛，也忘记曾经的美好", 
+                C: "它让你看清真相，却不给你重来的机会", 
+                D: "它匀速前进，不管你是否准备好" 
+            } 
+        },
+        { 
+            question: "看到别人的幸福，你会：", 
+            options: { 
+                A: "为他们感到高兴，也默默想起自己的曾经", 
+                B: "有些羡慕，也有些失落，为什么自己没有", 
+                C: "觉得那是暂时的，所有幸福都会有尽头", 
+                D: "相信自己也会拥有，只是时机未到" 
+            } 
+        },
+        { 
+            question: "你最想对心里的那个“未完成”说：", 
+            options: { 
+                A: "谢谢你曾出现，即使没有结局", 
+                B: "对不起，是我不够勇敢，没能坚持到底", 
+                C: "如果有来生，希望我们能好好告别", 
+                D: "我依然在等，即使知道等不到" 
+            } 
+        },
+        { 
+            question: "当你在陌生的城市迷路时，你会：", 
+            options: { 
+                A: "享受这种迷失，像人生一样没有既定路线", 
+                B: "感到不安，像被世界抛弃的孤独", 
+                C: "随便走走，说不定会有意外的发现", 
+                D: "立刻寻找方向，不喜欢失控的感觉" 
+            } 
+        },
+        { 
+            question: "你认为眼泪的意义是：", 
+            options: { 
+                A: "是灵魂的洗礼，流过之后会更清澈", 
+                B: "是情绪的出口，压抑太久需要释放", 
+                C: "是脆弱的证明，也是勇气的开始", 
+                D: "是无言的诉说，比语言更能表达心声" 
+            } 
+        },
+        { 
+            question: "面对回忆的重量，你会：", 
+            options: { 
+                A: "背负着它前行，它是生命的一部分", 
+                B: "偶尔放下休息，怕自己被压得喘不过气", 
+                C: "把它转化为力量，让过去滋养未来", 
+                D: "选择性遗忘，只留下那些温暖的片段" 
+            } 
+        },
+        { 
+            question: "你觉得最遗憾的是：", 
+            options: { 
+                A: "有些话，到最后都没能说出口", 
+                B: "年轻时太任性，伤害了最在乎的人", 
+                C: "没有好好珍惜，直到失去才懂它的珍贵", 
+                D: "为了迎合别人，没能做真实的自己" 
+            } 
+        },
+        { 
+            question: "当你看到夕阳西下，你会想到：", 
+            options: { 
+                A: "一天又结束了，有些事还没来得及做", 
+                B: "它的短暂正是美的原因，像所有珍贵的事物", 
+                C: "明天太阳还会升起，但已不是今天的太阳", 
+                D: "黑暗即将来临，却也预示着星光的出现" 
+            } 
+        },
+        { 
+            question: "你对“重逢”的期待是：", 
+            options: { 
+                A: "即使多年未见，也能像从未分开过", 
+                B: "想告诉对方，这些年自己经历了什么", 
+                C: "害怕重逢，怕物是人非，破坏了回忆", 
+                D: "随缘，不强求，相信该见的总会再见" 
+            } 
+        },
+        { 
+            question: "如果可以带走一样东西到来生，你会带：", 
+            options: { 
+                A: "一段刻骨铭心的记忆，怕彻底遗忘", 
+                B: "一个未完成的承诺，想在来生实现", 
+                C: "一种痛彻心扉的领悟，不想再重蹈覆辙", 
+                D: "什么都不带，让来生成为全新的开始" 
+            } 
+        },
+        { 
+            question: "你认为灵魂的本质是：", 
+            options: { 
+                A: "是所有未愈合的伤口的集合，是所有未曾放下的执念", 
+                B: "是爱与被爱的记忆，是连接过去与未来的纽带", 
+                C: "是不断寻找答案的旅程，是对真相的永恒渴望", 
+                D: "是孤独的存在，却又渴望与其他灵魂相遇" 
+            } 
+        }
+    ];
+
+    // 计分规则 - 六个维度
+    // INT:直觉洞察, EMO:情感深度, CRT:创造力, PRG:实践能力, SPC:灵性感知, RLT:人际关系
+    const scoreMap = [
+        { A: { SPC: 3 }, B: { EMO: 3 }, C: { CRT: 3 }, D: { INT: 3 } },
+        { A: { EMO: 3 }, B: { SPC: 3 }, C: { CRT: 3 }, D: { INT: 3 } },
+        { A: { EMO: 3 }, B: { RLT: 3 }, C: { INT: 3 }, D: { SPC: 3 } },
+        { A: { SPC: 3 }, B: { INT: 3 }, C: { EMO: 3 }, D: { PRG: 3 } },
+        { A: { INT: 3 }, B: { EMO: 3 }, C: { RLT: 3 }, D: { PRG: 3 } },
+        { A: { EMO: 3 }, B: { RLT: 3 }, C: { PRG: 3 }, D: { INT: 3 } },
+        { A: { EMO: 3 }, B: { PRG: 3 }, C: { RLT: 3 }, D: { CRT: 3 } },
+        { A: { RLT: 3 }, B: { EMO: 3 }, C: { SPC: 3 }, D: { INT: 3 } },
+        { A: { EMO: 3 }, B: { RLT: 3 }, C: { INT: 3 }, D: { PRG: 3 } },
+        { A: { EMO: 3 }, B: { INT: 3 }, C: { RLT: 3 }, D: { PRG: 3 } },
+        { A: { SPC: 3 }, B: { CRT: 3 }, C: { RLT: 3 }, D: { PRG: 3 } },
+        { A: { EMO: 3 }, B: { RLT: 3 }, C: { SPC: 3 }, D: { CRT: 3 } },
+        { A: { SPC: 3 }, B: { PRG: 3 }, C: { CRT: 3 }, D: { INT: 3 } },
+        { A: { EMO: 3 }, B: { CRT: 3 }, C: { SPC: 3 }, D: { INT: 3 } },
+        { A: { EMO: 3 }, B: { RLT: 3 }, C: { INT: 3 }, D: { PRG: 3 } },
+        { A: { SPC: 3 }, B: { PRG: 3 }, C: { INT: 3 }, D: { EMO: 3 } },
+        { A: { EMO: 3 }, B: { SPC: 3 }, C: { RLT: 3 }, D: { CRT: 3 } },
+        { A: { INT: 3 }, B: { EMO: 3 }, C: { RLT: 3 }, D: { PRG: 3 } },
+        { A: { INT: 3 }, B: { SPC: 3 }, C: { EMO: 3 }, D: { RLT: 3 } },
+        { A: { RLT: 3 }, B: { INT: 3 }, C: { SPC: 3 }, D: { PRG: 3 } },
+        { A: { SPC: 3 }, B: { INT: 3 }, C: { EMO: 3 }, D: { PRG: 3 } },
+        { A: { SPC: 3 }, B: { EMO: 3 }, C: { INT: 3 }, D: { CRT: 3 } },
+        { A: { EMO: 3 }, B: { INT: 3 }, C: { SPC: 3 }, D: { PRG: 3 } },
+        { A: { INT: 3 }, B: { SPC: 3 }, C: { EMO: 3 }, D: { PRG: 3 } },
+        { A: { PRG: 3 }, B: { EMO: 3 }, C: { RLT: 3 }, D: { INT: 3 } },
+        { A: { INT: 3 }, B: { SPC: 3 }, C: { EMO: 3 }, D: { PRG: 3 } },
+        { A: { RLT: 3 }, B: { INT: 3 }, C: { SPC: 3 }, D: { EMO: 3 } },
+        { A: { RLT: 3 }, B: { INT: 3 }, C: { PRG: 3 }, D: { EMO: 3 } },
+        { A: { INT: 3 }, B: { PRG: 3 }, C: { SPC: 3 }, D: { EMO: 3 } },
+        { A: { SPC: 3 }, B: { PRG: 3 }, C: { CRT: 3 }, D: { RLT: 3 } },
+        { A: { EMO: 3 }, B: { SPC: 3 }, C: { INT: 3 }, D: { PRG: 3 } },
+        { A: { RLT: 3 }, B: { EMO: 3 }, C: { PRG: 3 }, D: { INT: 3 } },
+        { A: { RLT: 3 }, B: { EMO: 3 }, C: { SPC: 3 }, D: { PRG: 3 } },
+        { A: { SPC: 3 }, B: { INT: 3 }, C: { PRG: 3 }, D: { EMO: 3 } },
+        { A: { EMO: 3 }, B: { CRT: 3 }, C: { SPC: 3 }, D: { INT: 3 } },
+        { A: { SPC: 3 }, B: { PRG: 3 }, C: { EMO: 3 }, D: { INT: 3 } },
+        { A: { EMO: 3 }, B: { INT: 3 }, C: { RLT: 3 }, D: { PRG: 3 } },
+        { A: { SPC: 3 }, B: { CRT: 3 }, C: { INT: 3 }, D: { EMO: 3 } },
+        { A: { RLT: 3 }, B: { EMO: 3 }, C: { PRG: 3 }, D: { INT: 3 } },
+        { A: { SPC: 3 }, B: { RLT: 3 }, C: { INT: 3 }, D: { PRG: 3 } },
+        { A: { EMO: 3 }, B: { RLT: 3 }, C: { INT: 3 }, D: { SPC: 3 } }
+    ];
+
+    // 人物原型定义 - 更具伤感文艺气息
+    // INT:直觉洞察, EMO:情感深度, CRT:创造力, PRG:实践能力, SPC:灵性感知, RLT:人际关系
+    const CHARACTER_ARCHETYPE_TOTAL = 15; // 原型总分基数
+    const characterArchetypes = {
+        "迟暮诗人": { 
+            vector: { INT: 5, EMO: 5, CRT: 5, PRG: 1, SPC: 4, RLT: 2 }, 
+            desc: "你前世是一位在黄昏中独自徘徊的诗人，笔尖流淌的不是墨水，而是心头的血。你的诗句里总有挥之不去的忧郁，像秋雨打湿的青石板路，带着凉意却又让人忍不住驻足。你习惯在深夜独坐，听着漏雨的声音，将思念与遗憾写成一行行无法寄出的信。那些未曾说出口的爱，那些来不及道别的人，都成了你永恒的主题。你的孤独不是被迫的，而是自选的，因为只有在孤独中，你才能与灵魂深处的自己相遇。",
+            modern: "今生的你，依然对文字有着特殊的敏感，一句话、一个词，都可能让你陷入长久的沉默。你习惯在深夜刷着手机，看着别人的故事，流着自己的眼泪。那些莫名的伤感不是无病呻吟，而是前世未愈合的伤口在隐隐作痛。给自己一点时间，拿起笔，写下那些盘旋在心头的情绪，它们需要一个出口，需要被看见，被理解。"
+        },
+        "守望者": { 
+            vector: { INT: 3, EMO: 5, CRT: 2, PRG: 3, SPC: 4, RLT: 5 }, 
+            desc: "你前世是站在渡口的守望者，日复一日，年复一年，等待着那个不会归来的人。你熟悉每一艘船的模样，每一个过客的表情，却始终等不到那个熟悉的身影。潮起潮落，花开花谢，你的身影在夕阳中被拉得很长，像一道无法愈合的伤疤。你知道等待本身就是一种徒劳，却还是不愿转身，怕就在你转身的那一刻，他恰好归来。这种执念，像一根无形的线，缠绕了你的一生，甚至延续到了今生。",
+            modern: "今生的你，依然在等待着什么，或许是一个人，或许是一个答案，或许只是一个模糊的未来。你害怕改变，害怕离开熟悉的地方，因为潜意识里怕错过那个“可能”的重逢。学会与等待和解吧，有些等待注定没有结果，但那份执着本身，已是生命中珍贵的一部分。转身看看身边的风景，或许你会发现，你早已被别人默默守护着。"
+        },
+        "孤独匠人": { 
+            vector: { INT: 2, EMO: 3, CRT: 5, PRG: 5, SPC: 2, RLT: 2 }, 
+            desc: "你前世是一位独居在深山的匠人，用一生的时间打磨着一件作品，一件永远不会完成的作品。你的手指布满老茧，眼神却像年轻时一样清澈。你不与人交往，不是因为孤僻，而是因为无人能懂你与作品之间的对话。每一刀，每一笔，都承载着你未曾言说的故事和无法释怀的记忆。那件未完成的作品，成了你与世界唯一的连接，也是你逃避现实的堡垒。你在创造中寻找慰藉，却也在创造中愈发孤独。",
+            modern: "今生的你，可能在某个领域有着非凡的天赋，尤其在需要耐心和专注的技艺上。你常常沉浸在自己的世界里，外界的喧嚣与你无关。那些重复性的工作对你而言不是负担，而是一种冥想，一种与自己对话的方式。偶尔抬起头，看看周围的人，试着分享你的创作和故事，你会发现，有人正在默默欣赏着你的才华，等待着走进你的世界。"
+        },
+        "错过的恋人": { 
+            vector: { INT: 3, EMO: 5, CRT: 4, PRG: 1, SPC: 3, RLT: 5 }, 
+            desc: "你前世是那个在人海中与挚爱擦肩而过的人，一个转身，便是一生。你们曾有过无数次相遇的机会，却总被命运的手轻轻推开。或许是一封未能寄出的信，或许是一次错过的约定，或许只是在错误的时间说了正确的话。这份错过成了你生命中最深的烙印，午夜梦回，你总能清晰地听到心被撕裂的声音。你把这份遗憾藏在心底，用一生的时间去寻找，去弥补，却发现有些缺口永远无法填满。",
+            modern: "今生的你，可能在感情中总是犹豫不决，害怕做出选择，怕再次错过，怕再次受伤。你对“缘分”有着近乎迷信的执着，相信一切都是命中注定。当机会来临时，你却又因为胆怯而退缩。勇敢一点吧，前世的错过已经让你遗憾了一生，今生不要再让犹豫成为新的遗憾。即使结果不如预期，至少你曾勇敢地去爱过，去争取过。"
+        },
+        "离乡的游子": { 
+            vector: { INT: 4, EMO: 4, CRT: 3, PRG: 4, SPC: 2, RLT: 3 }, 
+            desc: "你前世是被迫离开故乡的游子，带着简单的行囊和沉重的乡愁，在陌生的土地上漂泊。你熟悉每一座城市的街道，却找不到一个可以称之为“家”的地方。你学会了说各种方言，却在梦中始终说着故乡的话。每到节日，你会独自坐在异乡的月下，对着故乡的方向，饮下一杯又一杯的寂寞。你曾无数次想过回去，却发现故乡早已不是记忆中的模样，而自己也成了故乡的陌生人。这种无处安放的归属感，成了你一生的痛。",
+            modern: "今生的你，可能依然在异乡打拼，或者虽然身在故乡，却总感觉自己与周围格格不入。你对“家”的概念有着特殊的执着，却又说不清家究竟是什么。你喜欢旅行，却在每一个陌生的地方都能找到熟悉的感觉。接纳这种漂泊感吧，它不是你的缺点，而是你的特质。你的灵魂本就不属于某个特定的地方，整个世界都是你的故乡。"
+        },
+        "守墓人": { 
+            vector: { INT: 2, EMO: 4, CRT: 1, PRG: 3, SPC: 5, RLT: 2 }, 
+            desc: "你前世是一位守墓人，与沉默的墓碑为伴，听它们诉说着生前的故事。你熟悉每一个名字背后的悲欢离合，知道哪块墓碑下的人带着遗憾离去，哪块墓碑下的人终于得到了解脱。你不害怕死亡，因为你知道死亡不是终点，而是另一种存在。你在墓地里种满了花，因为你相信，即使在死亡的世界里，也应该有美的存在。你常常在深夜与墓碑对话，仿佛它们能听到你的低语，理解你无处诉说的孤独。",
+            modern: "今生的你，对生命和死亡有着超乎常人的思考，不畏惧谈论这些沉重的话题。你可能喜欢历史，喜欢逛博物馆，喜欢那些带着岁月痕迹的老物件。你对逝去的人有着特殊的感情，常常在清明节或忌日，独自一人去扫墓，与逝者进行无声的对话。这种特质让你比别人更懂得珍惜当下，因为你知道生命的脆弱和短暂。"
+        },
+        "未完的信": { 
+            vector: { INT: 5, EMO: 5, CRT: 3, PRG: 1, SPC: 4, RLT: 3 }, 
+            desc: "你前世是那个写了无数封信却从未寄出的人，纸页上的字迹随着岁月变得模糊，却依然能看出当时的激动或颤抖。那些未能说出口的话，那些不敢表达的情感，都封存在抽屉的角落，与灰尘为伴。你害怕被拒绝，害怕破坏现有的平衡，宁愿将一切深埋心底，也不愿冒险。直到对方离开，直到再也没有机会，你才拿出那些信，在深夜里一遍遍地读，泪水打湿了早已泛黄的纸页。这份胆怯，成了你一生无法弥补的遗憾。",
+            modern: "今生的你，可能依然不善于表达自己的真实感受，习惯将情绪藏在心底。你害怕冲突，害怕被误解，总是小心翼翼地维护着人际关系。你可能有很多社交媒体好友，却找不到一个可以真正倾诉的人。试着勇敢一点，表达自己的想法和感受，即使不被理解，即使被拒绝，至少你没有留下遗憾。那些真实的情感，值得被看见，被表达。"
+        },
+        "断弦的琴师": { 
+            vector: { INT: 3, EMO: 4, CRT: 5, PRG: 2, SPC: 4, RLT: 2 }, 
+            desc: "你前世是一位琴师，却在最巅峰的时候断了琴弦，也断了手指。你曾用音乐表达一切，欢乐与悲伤，希望与绝望，而当你再也无法弹奏时，整个世界都变得沉默。你把断弦的琴挂在墙上，每天擦拭，却再也没有勇气触碰。你害怕听到琴弦振动的声音，那会提醒你失去的一切。后来，你成了一位倾听者，听别人弹奏，在别人的音乐中寻找自己的影子，却再也找不回当初的自己。",
+            modern: "今生的你，可能在某个领域曾有过天赋，却因为某种原因放弃了，成为心中的遗憾。你可能害怕尝试新事物，怕再次失败，怕再次受伤。你习惯了旁观，习惯了羡慕别人，却忘了自己也曾有过闪耀的时刻。拾起那些被你遗忘的才华吧，即使不能回到巅峰，即使需要从头开始，那份热爱本身就值得你去追求。音乐从未离开你，它只是在等待你重新拨动心弦。"
+        },
+        "雨中的告别": { 
+            vector: { INT: 4, EMO: 5, CRT: 3, PRG: 2, SPC: 3, RLT: 5 }, 
+            desc: "你前世是那个在雨中与人告别的人，雨水混着泪水，分不清哪滴是雨，哪滴是泪。你们说了再见，却都知道这是永别。你站在雨中，看着对方的背影消失在雨幕中，直到浑身湿透，直到再也感觉不到寒冷。那场雨下了很久，仿佛整个世界都在为你们的离别哭泣。后来，每逢雨天，你都会不自觉地站在窗前，仿佛还能看到那个渐行渐远的背影，听到那句未曾说出口的“我舍不得你”。",
+            modern: "今生的你，可能特别害怕告别，无论是与朋友分别，还是离开一个熟悉的地方，都会让你情绪低落很久。你不喜欢变化，喜欢稳定，因为变化意味着又一次的告别。雨天对你而言可能有着特殊的意义，会让你莫名的伤感，却又说不出原因。学着与告别和解吧，每一次告别都是一次成长，每一次转身都是为了更好的相遇。那些离开的人，从未真正离开，他们只是换了一种方式陪伴在你身边。"
+        },
+        "尘封的日记": { 
+            vector: { INT: 5, EMO: 4, CRT: 4, PRG: 1, SPC: 3, RLT: 2 }, 
+            desc: "你前世是那个写了厚厚一叠日记，却在某个清晨将它们全部锁起的人。那些记录了青春、爱情、梦想和失落的纸页，从此再也没有被打开过。你害怕面对过去的自己，害怕想起那些已经失去的东西。那把锁，不仅锁住了日记，也锁住了你的一部分灵魂。你带着这份沉重的秘密生活，在人前强颜欢笑，在人后独自舔舐伤口。直到老去，你才后悔当初为何不勇敢一点，为何要将自己困在过去的牢笼里。",
+            modern: "今生的你，可能依然习惯隐藏自己的真实感受，不喜欢向别人展示脆弱的一面。你可能有很多秘密，连最亲近的人都不知道。你害怕被评判，害怕被看穿，于是筑起高墙保护自己。偶尔，你也会想卸下伪装，却不知道从何开始。试着找一个安全的角落，允许自己脆弱，允许自己不完美——那些被你隐藏的部分，恰恰是最真实的你。"
+        }
+    };
+
+    // 全局变量
+    let currentQuestionIndex = 0;
+    let userScores = { INT: 0, EMO: 0, CRT: 0, PRG: 0, SPC: 0, RLT: 0 };
+    let userAnswers = [];
+    let radarChart = null;
+
+    // DOM 元素
+    const startScreen = document.getElementById('start-screen');
+    const quizScreen = document.getElementById('quiz-screen');
+    const loadingScreen = document.getElementById('loading-screen');
+    const resultScreen = document.getElementById('result-screen');
+    const characterGuideScreen = document.getElementById('character-guide-screen');
+    const characterGuide = document.getElementById('character-guide');
+    
+    const startBtn = document.getElementById('start-btn');
+    const backBtn = document.getElementById('back-btn');
+    const restartBtn = document.getElementById('restart-btn');
+    const browseBtn = document.getElementById('browse-btn');
+    const backToResultBtn = document.getElementById('back-to-result-btn');
+    
+    const questionTitle = document.getElementById('question-title');
+    const optionList = document.getElementById('option-list');
+    const questionCounter = document.getElementById('question-counter');
+    const progressBar = document.getElementById('progress-bar');
+    
+    const resultCharacter = document.getElementById('result-character');
+    const resultDescription = document.getElementById('result-description');
+    const modernLifeSuggestion = document.getElementById('modern-life-suggestion');
+
+    // 初始化事件监听
+    function initEventListeners() {
+        startBtn.addEventListener('click', startQuiz);
+        backBtn.addEventListener('click', goToStartScreen);
+        restartBtn.addEventListener('click', restartQuiz);
+        browseBtn.addEventListener('click', showCharacterGuide);
+        backToResultBtn.addEventListener('click', goToResultScreen);
+    }
+
+    // 开始测验
+    function startQuiz() {
+        startScreen.classList.add('hidden');
+        quizScreen.classList.remove('hidden');
+        currentQuestionIndex = 0;
+        userAnswers = [];
+        userScores = { INT: 0, EMO: 0, CRT: 0, PRG: 0, SPC: 0, RLT: 0 };
+        renderQuestion(currentQuestionIndex);
+    }
+
+    // 返回开始页面
+    function goToStartScreen() {
+        quizScreen.classList.add('hidden');
+        startScreen.classList.remove('hidden');
+    }
+
+    // 重新开始测验
+    function restartQuiz() {
+        resultScreen.classList.add('hidden');
+        startQuiz();
+    }
+
+    // 显示人物图鉴
+    function showCharacterGuide() {
+        resultScreen.classList.add('hidden');
+        characterGuideScreen.classList.remove('hidden');
+        renderCharacterGuide();
+    }
+
+    // 返回结果页面
+    function goToResultScreen() {
+        characterGuideScreen.classList.add('hidden');
+        resultScreen.classList.remove('hidden');
+    }
+
+    // 渲染题目
+    function renderQuestion(index) {
+        const question = quizData[index];
+        questionTitle.textContent = question.question;
+        optionList.innerHTML = '';
+        questionCounter.textContent = index + 1;
+        progressBar.style.width = `${(index / quizData.length) * 100}%`;
+
+        // 渲染选项
+        Object.keys(question.options).forEach(optionKey => {
+            const li = document.createElement('li');
+            li.className = 'option-item';
+            li.innerHTML = `
+                <span class="option-prefix">${optionKey}</span>
+                <span class="option-text">${question.options[optionKey]}</span>
+            `;
+            li.addEventListener('click', () => selectOption(optionKey, li));
+            optionList.appendChild(li);
+        });
+    }
+
+    // 选择选项
+    function selectOption(optionKey, element) {
+        // 移除其他选项的选中状态
+        document.querySelectorAll('.option-item').forEach(item => {
+            item.classList.remove('selected');
+        });
+        
+        // 添加当前选项的选中状态
+        element.classList.add('selected');
+        
+        // 记录答案
+        userAnswers[currentQuestionIndex] = optionKey;
+        
+        // 更新分数
+        const scores = scoreMap[currentQuestionIndex][optionKey];
+        Object.keys(scores).forEach(key => {
+            userScores[key] += scores[key];
+        });
+        
+        // 延迟进入下一题，展示动画效果
+        setTimeout(() => {
+            if (currentQuestionIndex < quizData.length - 1) {
+                currentQuestionIndex++;
+                renderQuestion(currentQuestionIndex);
+                // 滚动到顶部
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                // 完成测验，显示结果
+                showLoadingScreen();
+                setTimeout(calculateResult, 1500);
+            }
+        }, 500);
+    }
+
+    // 显示加载屏幕
+    function showLoadingScreen() {
+        quizScreen.classList.add('hidden');
+        loadingScreen.classList.remove('hidden');
+    }
+
+    // 计算结果
+    function calculateResult() {
+        // 计算与每个原型的匹配度
+        let bestMatch = null;
+        let highestScore = -1;
+        
+        Object.keys(characterArchetypes).forEach(character => {
+            const archetype = characterArchetypes[character];
+            let matchScore = 0;
+            
+            // 计算向量相似度（简化版）
+            Object.keys(archetype.vector).forEach(dimension => {
+                // 原型得分权重 * 用户实际得分
+                matchScore += archetype.vector[dimension] * userScores[dimension];
+            });
+            
+            if (matchScore > highestScore) {
+                highestScore = matchScore;
+                bestMatch = character;
+            }
+        });
+        
+        // 显示结果
+        renderResult(bestMatch);
+    }
+
+    // 渲染结果
+    function renderResult(character) {
+        const archetype = characterArchetypes[character];
+        resultCharacter.textContent = character;
+        resultDescription.textContent = archetype.desc;
+        modernLifeSuggestion.textContent = archetype.modern;
+        
+        // 绘制雷达图
+        renderRadarChart();
+        
+        loadingScreen.classList.add('hidden');
+        resultScreen.classList.remove('hidden');
+    }
+
+    // 渲染雷达图
+    function renderRadarChart() {
+        const ctx = document.getElementById('character-radar-chart').getContext('2d');
+        
+        // 销毁已有图表
+        if (radarChart) {
+            radarChart.destroy();
+        }
+        
+        // 准备数据
+        const labels = ['直觉洞察', '情感深度', '创造力', '实践能力', '灵性感知', '人际关系'];
+        const data = [
+            userScores.INT,
+            userScores.EMO,
+            userScores.CRT,
+            userScores.PRG,
+            userScores.SPC,
+            userScores.RLT
+        ];
+        
+        // 计算最大值（用于归一化）
+        const maxScore = Math.max(...data);
+        const normalizedData = maxScore > 0 ? data.map(score => (score / maxScore) * 100) : data;
+        
+        // 创建雷达图
+        radarChart = new Chart(ctx, {
+            type: 'radar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: '你的灵魂特质',
+                    data: normalizedData,
+                    backgroundColor: 'rgba(205, 92, 92, 0.2)',
+                    borderColor: 'rgba(205, 92, 92, 0.8)',
+                    pointBackgroundColor: '#CD5C5C',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: '#CD5C5C'
+                }]
+            },
+            options: {
+                scales: {
+                    r: {
+                        angleLines: {
+                            color: 'rgba(205, 92, 92, 0.1)'
+                        },
+                        grid: {
+                            color: 'rgba(205, 92, 92, 0.1)'
+                        },
+                        pointLabels: {
+                            color: '#6b4226',
+                            font: {
+                                family: 'Noto Sans SC',
+                                size: 11
+                            }
+                        },
+                        ticks: {
+                            display: false,
+                            maxTicksLimit: 5
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                elements: {
+                    line: {
+                        tension: 0.3
+                    }
+                }
+            }
+        });
+    }
+
+    // 渲染人物图鉴
+    function renderCharacterGuide() {
+        characterGuide.innerHTML = '';
+        
+        Object.keys(characterArchetypes).forEach(character => {
+            const archetype = characterArchetypes[character];
+            const card = document.createElement('div');
+            card.className = 'character-card card-hover';
+            card.innerHTML = `
+                <h3>${character}</h3>
+                <p>${archetype.desc}</p>
+            `;
+            characterGuide.appendChild(card);
+        });
+    }
+
+    // 初始化应用
+    function initApp() {
+        initEventListeners();
+    }
+
+    // 启动应用
+    document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
